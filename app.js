@@ -275,6 +275,7 @@ window.addEventListener('resize', throttle(() => {
     return;
   }
   $('#btnImport').disabled = false;
+  $('#btnBackup').disabled = false;
   const last = localStorage.getItem('open');
   if (last && books.some((b) => b.id === last)) openBook(last);
 })();

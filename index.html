@@ -23,6 +23,8 @@
 <section id="library">
   <header class="bar">
     <div class="bar-title">📚 书架 <small>本棚</small></div>
+    <button id="btnBackup" class="txt" disabled>备份</button>
+    <input id="backupFile" type="file" hidden>
     <button id="btnImport" class="btn-primary" disabled>＋ 导入</button>
   </header>
   <!-- 选书用的“文件”按钮（看不见，由“导入”按钮触发）。不限制类型：iOS 有时会把 EPUB 变灰选不了 -->
@@ -113,6 +115,7 @@
 <script src="pdfview.js"></script>
 <script src="notes.js"></script>
 <script src="side.js"></script>
+<script src="backup.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

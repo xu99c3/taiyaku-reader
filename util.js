@@ -32,7 +32,7 @@ const S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('settings') || 
 const saveS = () => localStorage.setItem('settings', JSON.stringify(S));
 
 // ----- 每本书的阅读进度 -----
-const getProg = (id) => JSON.parse(localStorage.getItem('prog:' + id) || 'null');
+const getProg = (id) => JSON.parse(localStorage.getItem('prog:' + id) || 'null') ?? mem.meta.get(id)?.restoredProgress ?? null;
 const setProg = (id, p) => localStorage.setItem('prog:' + id, JSON.stringify(p));
 
 // ----- 提示条 -----
