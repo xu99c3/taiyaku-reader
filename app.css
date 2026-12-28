@@ -277,3 +277,4 @@ button:disabled { opacity: .5; }
 .bmeta { flex-wrap:wrap }
 #bookmark { font-size:22px; color:#ffe2a4 }
 @media(max-width:420px){#library .bar-title small{display:none} #topbar .txt{min-width:32px;font-size:15px;padding:0 4px}}
+#reader.pdf #btnStudy {display:none} #sheet input[type=checkbox] {width:22px;height:22px;accent-color:var(--main)}

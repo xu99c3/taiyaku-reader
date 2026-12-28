@@ -70,6 +70,7 @@ function setupDoc(doc) {
   // 2) 中日识别
   const r = prepareBilingual(doc);
   R.leafs = r.leafs;
+  decorateJapanese(doc);
   paintNotes();                                   // 把这章的高亮、笔记标记画上去（notes.js）
   if (r.bilingual && !R.m.bi) { R.m.bi = true; A.saveMeta(R.m.id, JSON.stringify(R.m)); }
   // 3) 章末加“上一章 / 下一章”按钮

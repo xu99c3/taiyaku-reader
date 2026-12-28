@@ -208,6 +208,10 @@ body.m-side .__R blockquote{margin-top:0}
 body.m-zh .__ja:not(.__show),body.m-ja .__zh:not(.__show){display:none !important}
 body.m-zh .__mix .__zh{font-size:1em !important;display:inline !important;margin-left:.15em !important}
 .__show{outline:1.5px dashed #f0a000;outline-offset:2px}
+body:not(.__kana) .__autoRuby{display:inline}
+body:not(.__kana) .__autoRuby>rt{display:none!important}
+.__kana .__autoRuby>rt{font-size:.52em;color:#38675d;text-align:center}
+.__autoRuby>rt::before{content:attr(data-kana)}
 mark.__hl{cursor:pointer;color:inherit;border-radius:2px;padding:0 1px}
 mark.__cy{background:rgba(255,214,0,.55)} mark.__cg{background:rgba(80,210,100,.45)}
 mark.__cp{background:rgba(255,120,170,.45)} mark.__cb{background:rgba(80,170,255,.4)}

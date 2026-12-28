@@ -3,7 +3,7 @@
 'use strict';
 
 const $ = (s, root = document) => root.querySelector(s);
-const APP_VERSION = '1.0';
+const APP_VERSION = '1.1';
 const ORIGIN = location.origin;
 const BASE = new URL('./', location.href).href;  // 程序所在的网址，例如 https://xxx.github.io/taiyaku-reader/
 
