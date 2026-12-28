@@ -208,6 +208,7 @@ body.m-side .__R blockquote{margin-top:0}
 body.m-zh .__ja:not(.__show),body.m-ja .__zh:not(.__show){display:none !important}
 body.m-zh .__mix .__zh{font-size:1em !important;display:inline !important;margin-left:.15em !important}
 .__show{outline:1.5px dashed #f0a000;outline-offset:2px}
+body.__lookup [data-term],body.__lookup ruby{cursor:pointer;text-decoration:underline dotted #659b89;text-underline-offset:.24em}
 body:not(.__kana) .__autoRuby{display:inline}
 body:not(.__kana) .__autoRuby>rt{display:none!important}
 .__kana .__autoRuby>rt{font-size:.52em;color:#38675d;text-align:center}

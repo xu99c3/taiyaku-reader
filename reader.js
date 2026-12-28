@@ -158,6 +158,7 @@ function onDocClick(e) {
   if (noteClick(e)) return;                         // 点到高亮 / 📝 → 打开笔记
   const a = t.closest && t.closest('a[href]');
   if (a) { e.preventDefault(); followLink(a); return; }
+  if (studyClick(t)) return;
   // 只看一种语言时，点一下某段 → 临时显示它的翻译 / 原文
   if ((S.mode === 'zh' || S.mode === 'ja') && S.peek) {
     const box = t.closest('.__pair, .__mix');

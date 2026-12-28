@@ -53,6 +53,7 @@ function validateBook({ meta: m, notes, progress, files }) {
   if (progress) checkBackup(num(progress.ch) && (m.type === 'pdf' || num(progress.a)) &&
     Number.isFinite(progress.pct) && progress.pct >= 0 && progress.pct <= 100);
   for (const n of notes) {
+    if (n.word) checkBackup(str(n.word) && str(n.form) && str(n.reading));
     checkBackup(str(n.id) && /^n\d+$/.test(n.id) && num(n.ch) && num(n.a) &&
       str(n.text) && str(n.note) && str(n.chap) && (!n.pg || str(n.pg)) &&
       (n.color === null || (Object.hasOwn(COLORS_HL,n.color) && str(n.color) && num(n.so) && num(n.eo) && num(n.b))) &&
@@ -124,7 +125,7 @@ async function backupAction(file) {
   finally { backingUp = false; $('#btnBackup').disabled = false; }
 }
 $('#btnBackup').onclick = () => {
-  openSheet(`<h3>书架备份</h3><p class="note">包含书籍、高亮、文字和手写笔记、阅读进度。文件未加密，请妥善保管。只恢复可信的备份。</p>
+  openSheet(`<h3>书架备份</h3><p class="note">包含书籍、高亮、文字和手写笔记、书签、生词和阅读进度。文件未加密，请妥善保管。只恢复可信的备份。</p>
     <div class="btnrow"><button id="restore">恢复为副本</button><button id="backup" class="ok">导出全部</button></div>`);
   $('#backup').onclick = () => backupAction();
   $('#restore').onclick = () => $('#backupFile').click();

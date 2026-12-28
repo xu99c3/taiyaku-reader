@@ -278,3 +278,7 @@ button:disabled { opacity: .5; }
 #bookmark { font-size:22px; color:#ffe2a4 }
 @media(max-width:420px){#library .bar-title small{display:none} #topbar .txt{min-width:32px;font-size:15px;padding:0 4px}}
 #reader.pdf #btnStudy {display:none} #sheet input[type=checkbox] {width:22px;height:22px;accent-color:var(--main)}
+.wordInput { display:block; margin-top:12px; color:var(--main); font-size:13px }
+.wordInput input { display:block; width:100%; padding:10px; margin-top:4px; border-radius:8px; border:1px solid #ccc; font:16px sans-serif }
+#side .tabs { flex-wrap:wrap }
+#selbar { max-width:calc(100vw - 12px); overflow-x:auto }

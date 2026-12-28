@@ -209,6 +209,14 @@ function chapTitle() {
 $('#selbar').addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const act = b.dataset.act;
+  if (act === 'word' && N.sel) {
+    const {text, a} = N.sel;
+    if (text.length > 60) return toast('请选中较短的词语');
+    R.doc.getSelection().removeAllRanges();
+    barTouched = 0; hideSelBar(); N.sel = null;
+    wordCard(text, R.leafs[a]);
+    return;
+  }
   if (act === 'cancel' || act === 'copy') {
     if (act === 'copy') { A.copyText(N.sel?.text || ''); toast('已复制'); }
     R.doc?.getSelection().removeAllRanges(); barTouched = 0; hideSelBar(); return;
@@ -376,10 +384,14 @@ function noteClick(e) {
 }
 
 /** 一条笔记的详情：改颜色、编辑、手写、删除 */
+function wordLabel(n) {
+  return n.word ? `<strong>${esc(n.form)}　${esc(n.reading)}</strong>${n.word !== n.form ? '（原形 ' + esc(n.word) + '）' : ''}` : '';
+}
 function showNote(n) {
   if (!n) return;
   const cs = Object.keys(COLORS_HL).map((c) => `<button data-c="${c}" class="${n.color === c ? 'on' : ''}"><i style="background:${COLORS_HL[c]}"></i></button>`).join('');
   openSheet(`<h3>笔记 <small>${esc(n.chap)} ${esc(n.pg || '')}</small></h3>
+    ${wordLabel(n)}
     ${n.text ? `<blockquote class="quote" style="background:${COLORS_HL[n.color] || '#f3f3f3'}55">${esc(n.text)}</blockquote>` : ''}
     ${n.note ? `<div class="ntext">${esc(n.note)}</div>` : ''}
     ${n.ink ? `<img class="nink" src="${n.ink}" alt="">` : ''}
@@ -408,8 +420,8 @@ function showNote(n) {
 
 // ---------------- 笔记管理（每本书） ----------------
 
-const kindOf = (n) => (n.ink ? 'ink' : n.note ? 'text' : 'hl');
-const KINDS = { all: '全部', hl: '高亮', text: '文字', ink: '手写' };
+const kindOf = (n) => (n.word ? 'word' : n.ink ? 'ink' : n.note ? 'text' : 'hl');
+const KINDS = { all: '全部', hl: '高亮', text: '文字', ink: '手写', word:'生词' };
 
 /** 打开左边栏的“笔记”页（side.js） */
 function showManager() { openSide('notes'); }
@@ -426,8 +438,9 @@ function renderManager(box) {
     lastChap = n.chap;
     return `${head}<div class="nitem" data-id="${n.id}">
       <div class="nhead"><span class="npg">${esc(n.pg || '')}</span>
-        <span class="nk">${{ hl: '🖍 高亮', text: '📝 文字', ink: '✍ 手写' }[kindOf(n)]}</span>
+        <span class="nk">${{ hl: '🖍 高亮', text: '📝 文字', ink: '✍ 手写', word:'生词' }[kindOf(n)]}</span>
         <span class="nt">${new Date(n.t).toLocaleDateString('zh-CN')}</span><button class="nmore" title="修改 / 删除">⋯</button></div>
+      ${wordLabel(n)}
       ${n.text ? `<div class="nq" style="border-color:${COLORS_HL[n.color] || '#ccc'}">${esc(n.text.slice(0, 120))}</div>` : ''}
       ${n.note ? `<div class="ntext">${esc(n.note)}</div>` : ''}
       ${n.ink ? `<img class="nink small" src="${n.ink}" alt="">` : ''}
@@ -481,6 +494,7 @@ function exportText(all) {
   const lines = [`《${R.m.title}》笔记`, ''];
   for (const n of all) {
     lines.push(`【${n.chap}${n.pg ? ' ' + n.pg : ''}】`);
+    if (n.word) lines.push(n.form + '【' + n.reading + '】' + (n.form === n.word ? '' : ' 原形：' + n.word));
     if (n.text) lines.push('「' + n.text + '」');
     if (n.note) lines.push('→ ' + n.note);
     if (n.ink) lines.push('（手写笔记，请在App里查看）');
