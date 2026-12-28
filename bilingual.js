@@ -200,8 +200,10 @@ body{padding:${pad} !important;box-sizing:border-box;max-width:${S.mode === 'sid
 img,svg,video{max-width:100% !important;height:auto}
 table{max-width:100%;display:block;overflow-x:auto}
 .__pair,.__L,.__R{display:contents}
-body.m-side .__pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin:.3em 0;border-bottom:1px dashed #ccc;padding-bottom:.3em}
+body.m-side .__pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,3vw,34px);align-items:start;margin:.3em 0;border-bottom:1px dashed #ccc;padding-bottom:.3em}
 body.m-side .__L,body.m-side .__R{display:block;min-width:0}
+body.m-side .__R{border-inline-start:1px solid #8a999655;padding-inline-start:1em}
+body.m-both .__pair .__R>p{border-inline-start:2px solid #79a49b;padding-inline-start:.8em}
 body.m-side .__R blockquote{margin-top:0}
 body.m-zh .__ja:not(.__show),body.m-ja .__zh:not(.__show){display:none !important}
 body.m-zh .__mix .__zh{font-size:1em !important;display:inline !important;margin-left:.15em !important}

@@ -218,7 +218,7 @@ const FILES = [
   "vendor/pdfjs/wasm/quickjs-eval.js",
   "vendor/pdfjs/wasm/quickjs-eval.wasm",
 ];
-const CACHE = 'app-' + 'b691fd9be2f7';
+const CACHE = 'app-' + '8a06e81bd9bf';
 const BASE = new URL('./', self.location).pathname;
 
 self.addEventListener('install', (e) => {

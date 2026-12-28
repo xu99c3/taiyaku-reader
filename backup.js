@@ -39,7 +39,7 @@ function checkBackup(ok) {
 function validateBook({ meta: m, notes, progress, files }) {
   const str = x => typeof x === 'string';
   const num = x => Number.isSafeInteger(x) && x >= 0;
-  checkBackup(['pdf','txt','epub'].includes(m.type) && str(m.title) && (!m.cover || str(m.cover)));
+  checkBackup(['pdf','txt','epub'].includes(m.type) && str(m.title) && (!m.cover || str(m.cover)) && (!m.author || str(m.author)));
   checkBackup(Array.isArray(files) && files.length && Array.isArray(notes));
   const paths = new Set(files.map(f => f[0]));
   checkBackup(paths.size === files.length);

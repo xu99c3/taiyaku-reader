@@ -12,9 +12,27 @@ function loadBooks() {
   renderLibrary();
 }
 
+$('#searchBooks').oninput = renderLibrary;
+$('#sortBooks').onchange = renderLibrary;
+
 function renderLibrary() {
+  $('#shelfTools').classList.toggle('hidden', !books.length);
+  const query = $('#searchBooks').value.trim().toLowerCase();
+  const sort = $('#sortBooks').value;
+  const found = books.filter(b => [b.title, b.author].some(s => s?.toLowerCase().includes(query)));
+  if (sort === 'title') found.sort((a,b) => a.title.localeCompare(b.title, 'ja'));
+  if (sort === 'added') found.sort((a,b) => b.added - a.added);
+  const last = books.find(b => localStorage.getItem('last:' + b.id));
+  const resume = $('#resume');
+  resume.classList.toggle('hidden', !last || !!query);
+  if (last) {
+    resume.innerHTML = `<small>继续阅读　${getProg(last.id)?.pct || 0}%</small><strong>${esc(last.title)}</strong>`;
+    resume.onclick = () => openBook(last.id);
+  }
+  $('#matches').textContent = found.length ? `共 ${found.length} 本` : '没有匹配的书籍';
   $('#empty').classList.toggle('hidden', books.length > 0);
-  $('#books').innerHTML = books.map((b, i) => {
+  $('#books').innerHTML = found.map(b => {
+    const i = [...b.title].reduce((v,c) => v + c.codePointAt(0), 0);
     const pct = getProg(b.id)?.pct || 0;
     const nc = noteCount(b.id);
     const cover = b.cover
@@ -23,9 +41,10 @@ function renderLibrary() {
     return `<div class="book" data-id="${b.id}">
       ${cover}
       <div class="binfo"><div class="btitle">${esc(b.title)}</div>
+        <div class="author">${esc(b.author || '')}</div>
         <div class="bmeta"><span class="badge">${b.type.toUpperCase()}</span>${b.bi ? '<span class="badge bi">中日</span>' : ''}<span>${pct}%</span>${nc ? `<span>📝${nc}</span>` : ''}</div>
         <div class="prog"><i style="width:${pct}%"></i></div></div>
-      <button class="bmore" data-more="${b.id}">⋯</button>
+      <button class="bmore" aria-label="书籍选项" data-more="${b.id}">⋯</button>
     </div>`;
   }).join('');
 }
@@ -114,6 +133,17 @@ function closeReader() {
 }
 
 // ---------------- 阅读器按钮 ----------------
+$('#bookmark').onclick = async () => {
+  if (!R.m || (R.kind !== 'pdf' && !R.doc)) return;
+  const n = newHere();
+  if (N.list.some(x => x.bookmark && x.ch === n.ch && x.a === n.a)) return toast('这里已有书签');
+  n.bookmark = true;
+  n.note = '书签 · ' + (R.kind === 'pdf' ? n.pg : R.leafs[n.a]?.textContent.trim().slice(0,48) || n.chap);
+  if (await commitNote(n)) {
+    if (R.kind === 'pdf') pdfNoteBadges(); else if (R.doc && n.ch === R.ch) paintOne(n);
+    toast('书签已添加，可在笔记里查看');
+  }
+};
 $('#btnBack').onclick = closeReader;
 $('#btnToc').onclick = () => toggleSide('toc');
 $('#btnNotes').onclick = () => toggleSide('notes');

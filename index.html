@@ -22,7 +22,7 @@
 <!-- ================= 书架 ================= -->
 <section id="library">
   <header class="bar">
-    <div class="bar-title">📚 书架 <small>本棚</small></div>
+    <div class="bar-title">书架 <small>本棚</small></div>
     <button id="btnBackup" class="txt" disabled>备份</button>
     <input id="backupFile" type="file" hidden>
     <button id="btnImport" class="btn-primary" disabled>＋ 导入</button>
@@ -35,6 +35,14 @@
     <small>在这个网页里导入的书，不会出现在主屏幕的 App 里。</small>
   </div>
   <div id="importing" class="hidden">⏳ 正在导入……</div>
+  <div id="shelfTools" class="hidden">
+    <button id="resume" class="hidden"></button>
+    <div class="findBooks">
+      <input type="search" id="searchBooks" placeholder="搜索书名或作者" aria-label="搜索书名或作者">
+      <select id="sortBooks" aria-label="排列方式"><option value="last">最近阅读</option><option value="title">按书名</option><option value="added">最新导入</option></select>
+    </div>
+    <div id="matches" aria-live="polite"></div>
+  </div>
   <div id="books"></div>
   <div id="empty" class="hidden">
     <p class="big">书架还是空的</p>
@@ -90,6 +98,7 @@
   <footer id="botbar" class="bar rbar">
     <button id="btnPrev" class="icon" title="上一章（Ctrl+←）">◀</button>
     <div id="rInfo"></div>
+    <button id="bookmark" class="txt" title="添加书签" aria-label="添加书签">☆</button>
     <button id="btnNext" class="icon" title="下一章（Ctrl+→）">▶</button>
   </footer>
 </section>

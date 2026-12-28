@@ -255,3 +255,25 @@ button:disabled { opacity: .5; }
   #sheet.typing { top: 0; bottom: auto; border-radius: 0 0 16px 16px; }
   .row { flex-wrap: wrap; } #inktools { flex-wrap: wrap; justify-content: center; }
 }
+
+/* 书架 */
+#library { background:#f6f6f0; color:#213d35 }
+#shelfTools, #books { max-width:1120px; margin:auto }
+#shelfTools { padding:20px 18px 0 }
+#resume { text-align:left; display:block; width:100%; position:relative; color:#fff; background:linear-gradient(115deg,#22483e,#3e7361); border:0; border-radius:16px; padding:20px 46px 22px 22px; margin:0 0 18px }
+#resume small { color:#fbe1a2; letter-spacing:.06em }
+#resume strong { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font:600 21px/1.45 serif; margin-top:6px }
+#resume::after { content:"›"; position:absolute; right:22px; top:50%; transform:translateY(-50%); font-size:26px }
+.findBooks { display:flex; gap:10px }
+.findBooks>* { font:inherit; font-size:16px; background:white; border:1px solid #dce3dc; padding:10px; border-radius:10px; color:inherit; min-width:0 }
+#searchBooks { flex:1 }
+#matches { margin-top:18px; font-size:13px; color:#5b7069 }
+#books { justify-content:start; padding:14px 18px 32px; grid-template-columns:repeat(auto-fill,minmax(min(138px,44%),1fr)) }
+.book { border-radius:6px 12px 12px 6px; box-shadow:0 3px 10px #193e3210 }
+.cover { padding:0; font:600 18px/1.6 serif; overflow-wrap:anywhere }
+.cover[style] { padding:14px; box-shadow:inset 7px 0 0 #0002,inset 9px 0 0 #fff3 }
+.author { color:#60736e; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:4px 0 6px }
+.author:empty { display:none }
+.bmeta { flex-wrap:wrap }
+#bookmark { font-size:22px; color:#ffe2a4 }
+@media(max-width:420px){#library .bar-title small{display:none} #topbar .txt{min-width:32px;font-size:15px;padding:0 4px}}
