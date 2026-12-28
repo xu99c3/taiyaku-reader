@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<!-- 加到主屏幕以后：像普通 App 一样全屏打开，用自己的图标和名字 -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="对照阅读">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2E5E4E">
+<meta name="robots" content="noindex">
+<!-- 内容安全策略：只允许加载程序自己的文件 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; worker-src 'self' blob:; frame-src 'self'">
+<title>对照阅读</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ================= 书架 ================= -->
+<section id="library">
+  <header class="bar">
+    <div class="bar-title">📚 书架 <small>本棚</small></div>
+    <button id="btnImport" class="btn-primary" disabled>＋ 导入</button>
+  </header>
+  <!-- 选书用的“文件”按钮（看不见，由“导入”按钮触发）。不限制类型：iOS 有时会把 EPUB 变灰选不了 -->
+  <input id="filepick" type="file" multiple hidden>
+  <div id="install" class="hidden">
+    <b>先加到主屏幕，再导入书</b>
+    点 Safari 的分享按钮 <svg width="15" height="18" viewBox="0 0 15 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7H1.5v9.5h12V7H11M7.5 11V1M4.5 4l3-3 3 3"/></svg>（看不到的话先点 ⋯），选「添加到主屏幕」，然后从主屏幕的图标打开。<br>
+    <small>在这个网页里导入的书，不会出现在主屏幕的 App 里。</small>
+  </div>
+  <div id="importing" class="hidden">⏳ 正在导入……</div>
+  <div id="books"></div>
+  <div id="empty" class="hidden">
+    <p class="big">书架还是空的</p>
+    <p>点右上角 <b>＋ 导入</b>，从「文件」里选电子书（可以一次选好几本）。<br>支持 <b>EPUB</b>（推荐）、<b>PDF</b>、<b>TXT</b>。</p>
+    <p class="hint">书和笔记只存在这台设备里，不会上传。删掉主屏幕上的图标，书和笔记也会一起删除。</p>
+    <p class="hint">中日双语的 EPUB，打开后可以切换：<br>
+      中日对照 ／ 左右并排 ／ 只看中文 ／ 只看日文。</p>
+  </div>
+  <button id="update" class="hidden">有新版本，点这里更新</button>
+  <footer id="ver"></footer>
+</section>
+
+<!-- ================= 阅读器 ================= -->
+<section id="reader" class="hidden">
+  <!-- 左边栏：目录 / 笔记（电脑屏幕宽，一直开着也不挡正文） -->
+  <aside id="side" class="hidden">
+    <div class="sidetabs"><button data-tab="toc">目录</button><button data-tab="notes">笔记</button><button data-tab="" title="关闭">✕</button></div>
+    <div id="sidebody"></div>
+  </aside>
+  <!-- EPUB / TXT 的内容显示在这个 iframe（网页里的小窗口）里 -->
+  <!-- 书里如果带 JavaScript，不让它运行：由 sw.js 用“内容安全策略”禁止。
+       这里不能只靠 sandbox：Safari 会连我们自己加的点击事件也一起禁掉，所以要写 allow-scripts -->
+  <iframe id="frame" title="book" sandbox="allow-same-origin allow-scripts"></iframe>
+  <!-- PDF 每页画成一张图，放在这里 -->
+  <div id="pdfv" class="hidden" tabindex="-1"></div>
+
+  <header id="topbar" class="bar rbar">
+    <button id="btnBack" class="icon" title="回到书架（Esc）">‹</button>
+    <div id="rTitle" class="bar-title"></div>
+    <button id="btnToc" class="txt" title="目录（T）">☰<span> 目录</span></button>
+    <button id="btnNotes" class="txt" title="笔记（N）">✎<span> 笔记</span></button>
+    <!-- 语言模式：大屏上四个按钮直接摆出来，小屏上缩成一个 -->
+    <button id="btnLang" class="icon lang">中日</button>
+    <div id="langbtns" class="seg">
+      <button data-m="both" title="日文下面跟着中文（按键 1）">中日对照</button>
+      <button data-m="side" title="左日文、右中文（按键 2）">左右并排</button>
+      <button data-m="zh" title="隐藏日文（按键 3）">只看中文</button>
+      <button data-m="ja" title="隐藏中文（按键 4）">只看日文</button>
+    </div>
+    <button id="btnSet" class="txt" title="字号、背景等">Aa<span> 设置</span></button>
+  </header>
+  <!-- 选中文字后出现：马克笔颜色 / 写笔记 / 手写 -->
+  <div id="selbar" class="hidden">
+    <button data-c="y" class="pen"><i style="background:#ffe066"></i></button>
+    <button data-c="g" class="pen"><i style="background:#9be7a0"></i></button>
+    <button data-c="p" class="pen"><i style="background:#ffadc6"></i></button>
+    <button data-c="b" class="pen"><i style="background:#9fd3ff"></i></button>
+    <button data-act="text">📝笔记</button>
+    <button data-act="ink">✍手写</button>
+    <button data-act="copy">复制</button>
+    <button data-act="cancel">✕</button>
+  </div>
+  <footer id="botbar" class="bar rbar">
+    <button id="btnPrev" class="icon" title="上一章（Ctrl+←）">◀</button>
+    <div id="rInfo"></div>
+    <button id="btnNext" class="icon" title="下一章（Ctrl+→）">▶</button>
+  </footer>
+</section>
+
+<!-- ================= 弹出面板（目录 / 语言 / 设置 / 确认） ================= -->
+<!-- 手写笔记的画板 -->
+<div id="inkpad" class="hidden">
+  <div class="inkhead"><button id="inkCancel">取消</button><div id="inkq"></div><button id="inkSave" class="ok">保存</button></div>
+  <div id="inktools"></div>
+  <div id="inkbox"><canvas id="inkcv"></canvas></div>
+</div>
+<div id="mask" class="hidden"></div>
+<div id="sheet" class="hidden"></div>
+<div id="toast" class="hidden"></div>
+<div id="dropmask" class="hidden">松开鼠标，导入到书架</div>
+
+<script src="vendor/fflate/index.js"></script>
+<script src="bridge.js"></script>
+<script src="util.js"></script>
+<script src="epub.js"></script>
+<script src="bilingual.js"></script>
+<script src="reader.js"></script>
+<script src="pdfview.js"></script>
+<script src="notes.js"></script>
+<script src="side.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

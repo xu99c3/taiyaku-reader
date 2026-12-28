@@ -1,0 +1,257 @@
+/* ===== 整体 ===== */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body { font-family: "Noto Sans CJK SC", "Noto Sans SC", sans-serif; background: #f3f5f4; color: #222; font-size: 15px; }
+button { font: inherit; cursor: pointer; }
+.hidden { display: none !important; }
+:root { --main: #2E5E4E; --accent: #FFB300; }
+
+/* ===== 顶部栏 ===== */
+.bar { display: flex; align-items: center; gap: 6px; background: var(--main); color: #fff; padding: 0 8px; height: 50px; }
+.bar-title { flex: 1; font-size: 18px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-title small { font-size: 12px; opacity: .7; font-weight: normal; margin-left: 4px; }
+.btn-primary { background: var(--accent); color: #222; border: 0; border-radius: 18px; padding: 7px 14px; font-weight: bold; }
+.icon { background: transparent; border: 0; color: inherit; min-width: 40px; height: 40px; font-size: 20px; border-radius: 8px; }
+.icon:active { background: rgba(255,255,255,.18); }
+.icon.lang { font-size: 13px; font-weight: bold; border: 1.5px solid rgba(255,255,255,.7); height: 30px; padding: 0 6px; }
+
+/* ===== 书架 ===== */
+#library { height: 100%; overflow-y: auto; }
+#importing { margin: 10px; padding: 10px; background: #fff8e1; border-radius: 8px; text-align: center; }
+#books { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; padding: 14px; }
+.book { background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.12); overflow: hidden; position: relative; display: flex; flex-direction: column; }
+.cover { aspect-ratio: 3/4; background: #ddd center/cover no-repeat; display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px; font-weight: bold; color: #fff; font-size: 15px; line-height: 1.4; overflow: hidden; }
+.cover img { width: 100%; height: 100%; object-fit: cover; }
+.binfo { padding: 7px 9px 9px; }
+.btitle { font-size: 13px; font-weight: bold; line-height: 1.35; max-height: 2.7em; overflow: hidden; }
+.bmeta { font-size: 11px; color: #777; margin-top: 3px; display: flex; gap: 6px; align-items: center; }
+.badge { background: #e0ece7; color: var(--main); border-radius: 4px; padding: 0 4px; font-weight: bold; }
+.badge.bi { background: #fff3cd; color: #8a5a00; }
+.prog { height: 4px; background: #eee; border-radius: 2px; margin-top: 6px; overflow: hidden; }
+.prog i { display: block; height: 100%; background: var(--accent); }
+.bmore { position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; border-radius: 15px; border: 0; background: rgba(0,0,0,.45); color: #fff; font-size: 16px; line-height: 1; }
+#empty { margin: 30px 22px; text-align: center; color: #555; line-height: 1.8; }
+#empty .big { font-size: 20px; color: #333; }
+#empty .hint { font-size: 13px; color: #888; }
+#ver { text-align: center; color: #aaa; font-size: 11px; padding: 20px 0 30px; }
+
+/* ===== 阅读器 ===== */
+#reader { position: fixed; inset: 0; background: #fff; }
+#frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+#pdfv { position: absolute; inset: 0; overflow: auto; background: #777; padding: 52px 0 70px; }
+#pdfv .pg { margin: 0 auto 8px; background: #fff; position: relative; }
+#pdfv .pg img { width: 100%; height: 100%; display: block; }
+#pdfv .pg span { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); color: #bbb; font-size: 30px; }
+.rbar { position: absolute; left: 0; right: 0; z-index: 5; transition: transform .2s; box-shadow: 0 1px 6px rgba(0,0,0,.2); }
+#topbar { top: 0; }
+#botbar { bottom: 0; height: 46px; }
+#rInfo { flex: 1; text-align: center; font-size: 12px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#reader.bars-off #topbar { transform: translateY(-110%); }
+#reader.bars-off #botbar { transform: translateY(110%); }
+
+/* ===== 弹出面板 ===== */
+#mask { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 20; }
+#sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 80%; overflow-y: auto; background: #fff; z-index: 21; border-radius: 16px 16px 0 0; padding: 8px 16px 22px; box-shadow: 0 -2px 12px rgba(0,0,0,.25); }
+#sheet h3 { margin: 10px 0 8px; font-size: 16px; }
+#sheet h3 small { color: #888; font-weight: normal; font-size: 12px; margin-left: 6px; }
+.opt { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: #f6f7f6; border: 2px solid transparent; border-radius: 10px; padding: 10px 12px; margin: 6px 0; }
+.opt.on { border-color: var(--main); background: #e6f0ec; }
+.opt .ic { font-size: 20px; width: 34px; text-align: center; }
+.opt b { display: block; font-size: 15px; }
+.opt small { color: #777; font-size: 12px; }
+.row { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+.row > span { flex: 1; }
+.row button { min-width: 44px; height: 38px; border-radius: 8px; border: 1px solid #ccc; background: #fff; }
+.row button.on { border: 2px solid var(--main); background: #e6f0ec; font-weight: bold; }
+.note { font-size: 12px; color: #888; line-height: 1.6; margin: 8px 0; }
+.toc a { display: block; padding: 9px 4px; border-bottom: 1px solid #eee; color: #222; text-decoration: none; font-size: 14px; line-height: 1.4; }
+.toc a.cur { color: var(--main); font-weight: bold; background: #eef5f2; }
+.toc a.l2 { padding-left: 18px; font-size: 13px; }
+.toc a.l3 { padding-left: 32px; font-size: 12.5px; color: #555; }
+.toc a.l4 { padding-left: 46px; font-size: 12px; color: #666; }
+.btnrow { display: flex; gap: 10px; margin-top: 14px; }
+.btnrow button { flex: 1; height: 42px; border-radius: 10px; border: 1px solid #ccc; background: #fff; }
+.btnrow .danger { background: #d84a55; color: #fff; border: 0; }
+.jump { display: flex; gap: 8px; margin: 10px 0; }
+.jump input { flex: 1; height: 40px; font-size: 16px; padding: 0 10px; border: 1px solid #ccc; border-radius: 8px; }
+.jump button { width: 80px; border-radius: 8px; border: 0; background: var(--main); color: #fff; }
+
+#toast { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); background: rgba(0,0,0,.8); color: #fff; padding: 9px 16px; border-radius: 20px; z-index: 30; font-size: 14px; max-width: 86%; text-align: center; }
+#pdfv.dark .pg { background: #222; }
+#pdfv.dark .pg img { filter: invert(.9) hue-rotate(180deg); }
+
+/* ===== 笔记 ===== */
+#selbar { position: absolute; left: 6px; right: 6px; bottom: 54px; z-index: 6; display: flex; gap: 4px; align-items: center; background: #263238; border-radius: 12px; padding: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.35); overflow-x: auto; }
+#selbar button { flex: none; background: transparent; color: #fff; border: 0; height: 38px; padding: 0 7px; font-size: 13px; border-radius: 8px; white-space: nowrap; }
+#selbar button:active { background: rgba(255,255,255,.15); }
+#selbar .pen i, .row button i, #inktools button i { display: inline-block; width: 22px; height: 22px; border-radius: 11px; vertical-align: middle; border: 2px solid rgba(255,255,255,.8); }
+.row button i { border-color: #ccc; }
+.quote { margin: 6px 0 10px; padding: 8px 10px; border-left: 4px solid #f0b400; background: #fffbe6; font-size: 14px; line-height: 1.6; max-height: 9em; overflow-y: auto; border-radius: 4px; }
+#sheet textarea { width: 100%; font: inherit; font-size: 16px; padding: 10px; border: 1px solid #ccc; border-radius: 8px; line-height: 1.6; }
+.btnrow .ok { background: var(--main); color: #fff; border: 0; }
+.ntext { white-space: pre-wrap; font-size: 14px; line-height: 1.6; margin: 6px 0; }
+.nink { display: block; width: 100%; background: #fff; border: 1px solid #ddd; border-radius: 8px; margin: 6px 0; }
+.nink.small { max-height: 140px; object-fit: contain; object-position: left top; }
+.tabs { display: flex; gap: 6px; margin: 4px 0 6px; }
+.tabs button { flex: 1; height: 34px; border-radius: 17px; border: 1px solid #ccc; background: #fff; font-size: 13px; }
+.tabs button.on { background: var(--main); color: #fff; border-color: var(--main); }
+.nchap { margin: 14px 0 4px; font-weight: bold; color: var(--main); font-size: 13px; border-bottom: 2px solid #e0ece7; padding-bottom: 3px; }
+.nitem { padding: 8px 6px; border-bottom: 1px solid #eee; border-radius: 6px; }
+.nitem:active { background: #f1f6f4; }
+.nhead { display: flex; gap: 8px; font-size: 12px; color: #888; align-items: center; }
+.npg { background: #fdeaec; color: #b0303a; border-radius: 4px; padding: 0 5px; font-weight: bold; }
+.npg:empty { display: none; }
+.nt { margin-left: auto; }
+.nq { border-left: 4px solid #ccc; padding-left: 8px; margin: 4px 0; font-size: 13.5px; line-height: 1.55; color: #333; }
+.nbadge { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; border-radius: 18px; border: 0; background: rgba(255,224,102,.95); font-size: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+
+/* 手写画板 */
+#inkpad { position: fixed; inset: 0; z-index: 25; background: #fff; display: flex; flex-direction: column; }
+.inkhead { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--main); color: #fff; }
+.inkhead button { height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid rgba(255,255,255,.7); background: transparent; color: #fff; }
+.inkhead .ok { background: var(--accent); color: #222; border: 0; font-weight: bold; }
+#inkq { flex: 1; font-size: 12px; opacity: .9; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#inktools { display: flex; gap: 4px; padding: 6px; align-items: center; overflow-x: auto; border-bottom: 1px solid #ddd; background: #fafafa; }
+#inktools button { flex: none; height: 36px; min-width: 36px; padding: 0 8px; border-radius: 8px; border: 1px solid #ccc; background: #fff; font-size: 13px; }
+#inktools button.on { border: 2px solid var(--main); background: #e6f0ec; }
+#inktools button i { border-color: #fff; width: 20px; height: 20px; }
+#inktools .sep { width: 1px; height: 26px; background: #ddd; margin: 0 3px; flex: none; }
+/* 画板背景：笔记本的横线 */
+#inkbox { flex: 1; position: relative; background: repeating-linear-gradient(#fff 0 31px, #dbe7f0 31px 32px); }
+#inkcv { position: absolute; left: 0; top: 0; touch-action: none; }
+
+
+/* =====================================================================
+   电脑版：下面的样式覆盖上面手机版的
+   ===================================================================== */
+body { overflow: hidden; user-select: none; }
+button, .book, .nitem, .toc a { cursor: pointer; }
+.bar { height: 46px; }
+.icon:hover, .txt:hover { background: rgba(255,255,255,.15); }
+.txt { background: transparent; border: 0; color: inherit; height: 34px; padding: 0 10px; border-radius: 8px; font-size: 14px; white-space: nowrap; }
+.btn-primary { cursor: pointer; } .btn-primary:hover { filter: brightness(1.08); }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-thumb { background: #b9c4bf; border-radius: 6px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background-color: #8fa098; }
+
+/* 书架 */
+#books { grid-template-columns: repeat(auto-fill, minmax(170px, 190px)); gap: 20px; padding: 24px; justify-content: center; }
+.book { transition: transform .12s, box-shadow .12s; }
+.book:hover { transform: translateY(-3px); box-shadow: 0 5px 14px rgba(0,0,0,.2); }
+.bmore { opacity: 0; } .book:hover .bmore, .bmore:focus { opacity: 1; }
+#library .bar { position: sticky; top: 0; z-index: 2; padding: 0 16px; }
+#empty { margin-top: 12vh; }
+
+/* 阅读器：上栏 / 中间（边栏 + 正文）/ 下栏，用网格排，互相不遮挡 */
+#reader { display: grid; grid-template: "top top" 46px "side main" 1fr "bot bot" 34px / auto 1fr; }
+#topbar { grid-area: top; } #botbar { grid-area: bot; height: 34px; } #side { grid-area: side; }
+#frame, #pdfv { grid-area: main; position: static; width: 100%; height: 100%; min-width: 0; min-height: 0; }
+#pdfv { position: relative; padding: 10px 0 40px; outline: none; }
+#pdfv .pg canvas { width: 100%; height: 100%; display: block; }
+#pdfv .pg span { z-index: 0; } #pdfv .pg canvas { position: relative; z-index: 1; } .nbadge { z-index: 2; }
+#pdfv.dark .pg canvas { filter: invert(.9) hue-rotate(180deg); }
+.rbar { position: relative; box-shadow: none; }
+#botbar .icon { height: 28px; font-size: 14px; }
+#rInfo br { display: none; } #rInfo small { margin-left: 10px; opacity: .8; }
+#reader.full { grid-template-rows: 0 1fr 0; } #reader.full .rbar { display: none; }
+
+/* 语言模式按钮 */
+.seg { display: flex; border: 1px solid rgba(255,255,255,.55); border-radius: 8px; overflow: hidden; flex: none; }
+.seg button { background: transparent; color: #fff; border: 0; border-left: 1px solid rgba(255,255,255,.35); height: 30px; padding: 0 11px; font-size: 13px; white-space: nowrap; }
+.seg button:first-child { border-left: 0; }
+.seg button:hover { background: rgba(255,255,255,.15); }
+.seg button.on { background: var(--accent); color: #222; font-weight: bold; }
+@media (max-width: 820px) { .seg button { padding: 0 6px; font-size: 12px; } .txt { padding: 0 6px; font-size: 13px; } #topbar .bar-title { font-size: 14px; } }
+
+/* 左边栏 */
+#side { width: 320px; max-width: 42vw; background: #fbfcfb; border-right: 1px solid #d5dcd8; display: flex; flex-direction: column; min-height: 0; }
+.sidetabs { display: flex; border-bottom: 1px solid #d5dcd8; flex: none; }
+.sidetabs button { flex: 1; height: 38px; border: 0; background: transparent; color: #666; border-bottom: 3px solid transparent; }
+.sidetabs button:last-child { flex: none; width: 40px; }
+.sidetabs button:hover { background: #eef3f0; }
+.sidetabs button.on { color: var(--main); font-weight: bold; border-color: var(--main); }
+#sidebody { flex: 1; overflow-y: auto; padding: 8px 12px 30px; }
+.toc a { border-radius: 6px; border-bottom: 0; padding: 7px 8px; } .toc a:hover { background: #eef3f0; }
+#side .btnrow { margin-top: 6px; } #side .btnrow button { height: 34px; font-size: 13px; }
+.btnrow button:hover, .row button:hover { filter: brightness(.96); }
+#side .tabs { margin-top: 10px; } #side .tabs button { height: 28px; font-size: 12px; padding: 0; }
+.nitem:hover { background: #eef3f0; }
+.nmore { border: 0; background: transparent; color: #888; font-size: 16px; width: 26px; height: 20px; line-height: 1; border-radius: 4px; }
+.nmore:hover { background: #d9e4de; }
+.ntext, .quote, .nq { user-select: text; overflow-wrap: anywhere; }
+
+/* 夜间模式：边栏也变暗 */
+#reader.dark #side { background: #222624; border-color: #3a403d; color: #ddd; }
+#reader.dark .sidetabs { border-color: #3a403d; } #reader.dark .sidetabs button { color: #aaa; } #reader.dark .sidetabs button.on { color: #9fd8c0; border-color: #9fd8c0; }
+#reader.dark .toc a, #reader.dark .nq { color: #ddd; } #reader.dark .toc a.cur { background: #2f4a40; color: #bfe8d6; }
+#reader.dark .toc a:hover, #reader.dark .nitem:hover, #reader.dark .sidetabs button:hover { background: #333a36; }
+#reader.dark #side .btnrow button, #reader.dark #side .tabs button { background: #333a36; color: #ddd; border-color: #555; }
+#reader.dark #side .tabs button.on { background: var(--main); } #reader.dark .nitem { border-color: #3a403d; } #reader.dark .nchap { color: #9fd8c0; border-color: #3a403d; }
+
+/* 对话框：放在窗口中间 */
+#sheet { left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: min(520px, 92vw); max-height: 86vh; border-radius: 14px; padding: 10px 24px 22px; }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 5px 16px; font-size: 13px; color: #555; } .keys b { color: #333; } .keys i { font-style: normal; }
+#sheet textarea { resize: vertical; min-height: 140px; user-select: text; }
+
+/* 选字工具条：位置由 notes.js 算 */
+#selbar { position: fixed; left: auto; right: auto; bottom: auto; overflow: visible; }
+#selbar button:hover { background: rgba(255,255,255,.15); }
+
+/* 手写画板：不要铺满整个大屏幕，像一张纸 */
+#inkpad { background: #dfe5e2; align-items: center; }
+#inkpad > * { width: min(900px, 100%); } .inkhead { width: 100% !important; }
+#inktools { justify-content: center; } #inkcv { cursor: crosshair; }
+#inkbox { min-height: 0; box-shadow: 0 1px 8px rgba(0,0,0,.2); background-color: #fff; }
+
+#dropmask { position: fixed; inset: 14px; z-index: 40; border: 4px dashed var(--accent); border-radius: 18px; background: rgba(46,94,78,.88); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: bold; pointer-events: none; }
+
+/* =====================================================================
+   网页版（iPhone / iPad）：下面覆盖上面电脑版的
+   ===================================================================== */
+html, body { position: fixed; inset: 0; width: 100%; overscroll-behavior: none; }   /* 整个界面不要跟着手指上下弹 */
+body, button { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+textarea, input, .ntext, .quote, .nq { -webkit-user-select: text !important; user-select: text !important; }
+button { color: #222; -webkit-appearance: none; appearance: none; }
+button:disabled { opacity: .5; }
+.bar button, .btnrow .danger, .btnrow .ok, #selbar button, .jump button, .tabs button.on, .bmore { color: #fff; }
+.btn-primary, .inkhead .ok, .seg button.on { color: #222 !important; }
+/* 刘海、圆角、底部横条的位置要让开（env(safe-area-…) 是 iOS 给的尺寸） */
+#library { padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#reader { padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); background: var(--main);
+  grid-template-rows: 46px 1fr calc(34px + env(safe-area-inset-bottom)); }
+#reader.full { grid-template-rows: 0 1fr env(safe-area-inset-bottom); background: #fff; } #reader.full.dark { background: #1e1e1e; }
+#botbar { height: auto; padding-bottom: env(safe-area-inset-bottom); }
+#frame { background: #fff; }
+#pdfv { -webkit-overflow-scrolling: touch; }
+
+#install { margin: 14px; padding: 12px 16px; background: #fff8e1; border: 1px solid #ffd54f; border-radius: 10px; line-height: 1.7; font-size: 14px; }
+#install b { display: block; font-size: 16px; } #install small { color: #7a6a30; } #install svg { vertical-align: -3px; }
+#update { display: block; margin: 10px auto; padding: 9px 18px; border: 0; border-radius: 18px; background: var(--main); color: #fff; }
+#btnLang { display: none; } #reader.pdf #langbtns { display: none; }
+
+/* 触摸屏：没有鼠标悬停，按钮要一直看得见、大一点；选字工具条固定在下方 */
+@media (pointer: coarse) {
+  .bmore { opacity: 1; width: 34px; height: 34px; }
+  .pc { display: none; }
+  .nmore { width: 40px; height: 30px; margin: -6px -4px -6px 0; }
+  .toc a { padding: 10px 8px; }
+  #side .btnrow button { height: 40px; } #side .tabs button { height: 34px; }
+  #botbar .icon { min-width: 64px; }
+  #selbar { left: 50%; transform: translateX(-50%); bottom: calc(44px + env(safe-area-inset-bottom)); max-width: calc(100vw - 12px); overflow-x: auto; }
+  #selbar button { height: 42px; }
+}
+
+/* 小屏（iPhone、iPad 分屏） */
+@media (max-width: 759px) {
+  #books { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; padding: 14px; }
+  #empty { margin-top: 5vh; }
+  #langbtns { display: none; } #btnLang { display: block; } #reader.pdf #btnLang { display: none; }
+  .txt span { display: none; } .txt { min-width: 42px; font-size: 18px; padding: 0 6px; }
+  #topbar .bar-title { font-size: 15px; }
+  /* 目录 / 笔记盖在正文上面 */
+  #side { grid-area: main; z-index: 8; width: 100%; max-width: none; border: 0; }
+  /* 对话框从下面弹出来，手指够得着；弹键盘时也不会被挡住一半 */
+  #sheet { left: 0; right: 0; top: auto; bottom: 0; transform: none; width: auto; border-radius: 16px 16px 0 0; padding: 10px 18px calc(20px + env(safe-area-inset-bottom)); }
+  #sheet.typing { top: 0; bottom: auto; border-radius: 0 0 16px 16px; }
+  .row { flex-wrap: wrap; } #inktools { flex-wrap: wrap; justify-content: center; }
+}
