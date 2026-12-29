@@ -1,6 +1,9 @@
 // 在识别语言、生成段落索引后才装饰日文。读音由 CSS 生成，避免改变笔记的字符位置。
 'use strict';
+const decorated = new WeakSet();
 function decorateJapanese(doc) {
+  if (decorated.has(doc)) return;
+  decorated.add(doc);
   const w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
   const nodes = [];
   let t;
@@ -36,6 +39,7 @@ function decorateJapanese(doc) {
 
 function studyMenu() {
   if (!R.doc) return;
+  stopReading();
   openSheet(`<h3>日语学习 <small>日本語</small></h3>
     <label class="row">自动注音<input id="kana" type="checkbox" ${S.furigana?'checked':''}></label>
     <p class="note">按离线基础词表标注，保留原书注音。多音词请结合上下文判断。</p>
@@ -46,6 +50,7 @@ function studyMenu() {
   $('#kana').onchange = e => {
     const i = topLeaf();
     S.furigana = e.target.checked;
+    if (S.furigana) decorateJapanese(R.doc);
     R.doc.body.classList.toggle('__kana', S.furigana);
     saveS(); scrollToLeaf(i);
   };
@@ -69,6 +74,10 @@ function wordCard(form, leaf, suppliedReading = '') {
     <div class="btnrow"><button id="speakWord">发音</button><button id="wordClose">关闭</button><button class="ok" id="wordAdd">${saved?'查看已收藏':'加入生词本'}</button></div>`);
   $('#speakWord').onclick = () => beginReading($('#wordReading').value.trim() || form);
   $('#wordClose').onclick = closeSheet;
+  if (saved) {
+    $('#wordReading').readOnly = true;
+    $('#wordMeaning').readOnly = true;
+  }
   $('#wordAdd').onclick = async () => {
     if (saved) return showNote(saved);
     const note = $('#wordMeaning').value.trim();
@@ -106,6 +115,7 @@ function studyWords() {
     <div class="btnrow"><button id="wordList">本书生词本 · ${N.list.filter(n=>n.word).length}</button></div>`;
   $('#lookup').onchange = e => {
     S.lookup = e.target.checked;
+    if (S.lookup) decorateJapanese(R.doc);
     R.doc.body.classList.toggle('__lookup', S.lookup);
     saveS();
   };

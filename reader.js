@@ -71,9 +71,9 @@ function setupDoc(doc) {
   // 2) 中日识别
   const r = prepareBilingual(doc);
   R.leafs = r.leafs;
-  decorateJapanese(doc);
+  if (S.furigana || S.lookup) decorateJapanese(doc);
   paintNotes();                                   // 把这章的高亮、笔记标记画上去（notes.js）
-  if (r.bilingual && !R.m.bi) { R.m.bi = true; A.saveMeta(R.m.id, JSON.stringify(R.m)); }
+  if (r.bilingual && !R.m.bi) { R.m.bi = true; A.saveMeta(R.m.id, JSON.stringify(R.m)).catch(e => toast(friendly(e))); }
   // 3) 章末加“上一章 / 下一章”按钮
   // （XHTML 文档不能用 innerHTML 写不规范的标签，所以一个个 createElement）
   const nav = doc.createElement('div'); nav.className = '__nav';

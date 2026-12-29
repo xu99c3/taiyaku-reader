@@ -76,6 +76,7 @@ async function restoreShelf(file) {
     validateBook(item);
     item.meta.id = 'b' + crypto.randomUUID();
     item.meta.restoredProgress = item.progress || null;
+    item.meta.added = Date.now();
     item.data = [];
     for (const [path, size, sum] of item.files) {
       checkBackup(typeof path === 'string' && Number.isSafeInteger(size) && size >= 0 && pos + size <= file.size);
@@ -104,6 +105,7 @@ async function restoreShelf(file) {
 let backingUp = false;
 async function backupAction(file) {
   if (backingUp) return;
+  if (savingNote) return toast('请稍候，笔记正在保存');
   backingUp = true;
   closeSheet();
   $('#btnBackup').disabled = true;

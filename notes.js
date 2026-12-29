@@ -15,7 +15,7 @@ const N = { id: null, list: [], sel: null, filter: 'all' };
 const COLORS_HL = { y: '#ffe066', g: '#9be7a0', p: '#ffadc6', b: '#9fd3ff' };
 
 function loadNotes(id) {
-  N.id = id;
+  N.id = id; N.filter = 'all';
   try { N.list = JSON.parse(A.loadNotes(id) || '[]'); } catch (e) { N.list = []; }
 }
 // 编辑副本，提交成功才替换显示中的列表。失败时保留输入框和画布。
@@ -299,7 +299,7 @@ function drawStroke(g, s) {
 }
 // 鼠标 / 手写板的笔 / 触摸屏：用 pointer 事件，一套代码都支持
 cv.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0) return;
+  if (savingNote || e.button !== 0) return;
   // 用过 Apple Pencil 之后只认笔，手掌碰到屏幕不会画出线
   if (e.pointerType === 'pen') INK.pen = true;
   else if (INK.pen && e.pointerType === 'touch') return;
@@ -337,9 +337,13 @@ $('#inktools').addEventListener('click', (e) => {
 });
 $('#inkCancel').onclick = () => closeInk();
 $('#inkSave').onclick = async () => {
+  if (savingNote || !INK.n) return;
   const original = INK.n;
   const n = { ...original, ink: (INK.strokes.length || INK.base) ? cropInk() : null };
-  if (!await commitNote(n)) return;
+  $('#inkpad').inert = true;
+  let saved;
+  try { saved = await commitNote(n); } finally { $('#inkpad').inert = false; }
+  if (!saved) return;
   if (INK.n === original) closeInk();
   if (n.ch === R.ch && R.kind !== 'pdf') { unpaint(n.id); paintOne(n); }
   if (R.kind === 'pdf') pdfNoteBadges();

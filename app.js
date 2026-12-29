@@ -63,8 +63,9 @@ function bookMenu(id) {
     <p class="note">${esc(b.author || '')}<br>文件：${esc(b.file || '')}<br>格式：${b.type.toUpperCase()}${b.spine ? `，${b.spine.length} 个章节文件` : ''}${b.pages ? `，${b.pages} 页` : ''}${b.bi ? '<br>✅ 已识别为中日双语书' : ''}</p>
     <div class="btnrow"><button id="mCancel">取消</button><button id="mDel" class="danger">从书架删除</button></div>`, (sh) => {
     sh.querySelector('#mCancel').onclick = closeSheet;
-    sh.querySelector('#mDel').onclick = () => {
-      A.deleteBook(id);
+    sh.querySelector('#mDel').onclick = async () => {
+      try { await A.deleteBook(id); }
+      catch (e) { return toast('删除失败：' + friendly(e), 5000); }
       localStorage.removeItem('prog:' + id); localStorage.removeItem('last:' + id);
       closeSheet(); loadBooks(); toast('已删除');
     };
@@ -82,9 +83,11 @@ A.on('import-done', async (metas) => {
     try {
       if (m.type === 'epub') m = await parseEpub(m);        // 书名、目录（epub.js）
       if (m.type === 'pdf') m = await parsePdf(m);          // 页数、每页大小（pdfview.js）
-      A.saveMeta(m.id, JSON.stringify(m)); ok.push(m);
+      await A.saveMeta(m.id, JSON.stringify(m)); ok.push(m);
     } catch (e) {
-      A.deleteBook(m.id); importErrors.push(`${m.file}：${e.message}`);
+      try { await A.deleteBook(m.id); }
+      catch (err) { importErrors.push('清理失败：' + friendly(err)); }
+      importErrors.push(`${m.file}：${e.message}`);
     }
   }
   $('#importing').classList.add('hidden');
@@ -101,6 +104,7 @@ A.on('import-done', async (metas) => {
 
 // ---------------- 打开 / 关闭书 ----------------
 async function openBook(id) {
+  if (savingNote) return toast('请等笔记保存后再切换书籍');
   if (R.m) closeReader();                      // 正读着另一本 → 先关掉（会保存进度）
   const m = books.find((b) => b.id === id);
   if (!m) return;
@@ -117,6 +121,7 @@ async function openBook(id) {
 }
 
 function closeReader() {
+  if (savingNote) return toast('笔记正在保存');
   stopReading();
   if (!R.m) return;
   closeSheet();
@@ -147,7 +152,7 @@ $('#bookmark').onclick = async () => {
 };
 $('#btnBack').onclick = closeReader;
 $('#btnToc').onclick = () => toggleSide('toc');
-$('#btnNotes').onclick = () => toggleSide('notes');
+$('#btnNotes').onclick = () => { N.filter = 'all'; toggleSide('notes'); };
 document.querySelectorAll('#langbtns button').forEach((b) => { b.onclick = () => setMode(b.dataset.m); });
 $('#btnLang').onclick = showLangMenu;
 $('#btnSet').onclick = showSettings;

@@ -53,8 +53,6 @@ async function withDb(stores, mode, fn) {
 const mem = { meta: new Map(), notes: new Map() };
 const handlers = {};
 const emit = (name, ...a) => handlers[name]?.(...a);
-/** 后台写数据库；失败要告诉用户，不能悄悄丢掉笔记 */
-const write = (stores, fn) => withDb(stores, 'readwrite', fn).catch((e) => toast('⚠ 没有保存成功：' + friendly(e), 6000));
 const friendly = (e) => (/quota/i.test(e?.name + e?.message) ? '手机空间不够了' : e?.message || String(e));
 
 // 方法名和安卓版的 MainActivity.JsBridge 一样，所以界面代码可以共用
@@ -72,16 +70,17 @@ window.Android = {
   importBook() { $('#filepick').click(); },
   importDropped: (files) => importFiles(files),
   listBooks: () => JSON.stringify([...mem.meta.values()]),
-  saveMeta(id, json) {
-    const m = JSON.parse(json); mem.meta.set(id, m);
-    write(['meta'], (tx) => { tx.objectStore('meta').put(m, id); });
+  async saveMeta(id, json) {
+    const m = JSON.parse(json);
+    await withDb(['meta'], 'readwrite', tx => { tx.objectStore('meta').put(m, id); });
+    mem.meta.set(id, m);
   },
-  deleteBook(id) {
-    mem.meta.delete(id); mem.notes.delete(id);
-    write(['meta', 'notes', 'files'], (tx) => {
+  async deleteBook(id) {
+    await withDb(['meta', 'notes', 'files'], 'readwrite', tx => {
       tx.objectStore('meta').delete(id); tx.objectStore('notes').delete(id);
       tx.objectStore('files').delete(IDBKeyRange.bound([id], [id, []]));   // 这本书的所有文件
     });
+    mem.meta.delete(id); mem.notes.delete(id);
   },
   loadNotes: (id) => mem.notes.get(id) || '[]',
   async saveNotes(id, json) {
@@ -129,6 +128,7 @@ async function importFiles(files) {
 }
 
 async function importOne(file) {
+  if (/\.taiyaku$/i.test(file.name)) throw new Error('请从书架的“备份”菜单恢复');
   const buf = new Uint8Array(await file.arrayBuffer());
   const type = detectType(buf, file.name);
   let files;
