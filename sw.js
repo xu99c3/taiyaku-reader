@@ -24,6 +24,7 @@ const FILES = [
   "pdfview.js",
   "reader.js",
   "side.js",
+  "speech.js",
   "study.js",
   "util.js",
   "vendor/fflate/index.js",
@@ -220,7 +221,7 @@ const FILES = [
   "vendor/pdfjs/wasm/quickjs-eval.js",
   "vendor/pdfjs/wasm/quickjs-eval.wasm",
 ];
-const CACHE = 'app-' + '0797e6fb1f6d';
+const CACHE = 'app-' + '193c32ba4987';
 const BASE = new URL('./', self.location).pathname;
 
 self.addEventListener('install', (e) => {

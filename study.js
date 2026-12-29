@@ -42,6 +42,7 @@ function studyMenu() {
     <div id="studyActions"></div>
     <div class="btnrow"><button class="ok" id="studyDone">完成</button></div>`);
   studyWords();
+  speechOptions();
   $('#kana').onchange = e => {
     const i = topLeaf();
     S.furigana = e.target.checked;
@@ -65,7 +66,8 @@ function wordCard(form, leaf, suppliedReading = '') {
     <blockquote class="quote">${esc(context.slice(0,300))}</blockquote>
     <label class="wordInput">读音<input id="wordReading" value="${esc(reading)}" placeholder="填写假名" maxlength="120"></label>
     <label class="wordInput">释义<input id="wordMeaning" value="${esc(saved?.note || entry?.meaning || '')}" placeholder="词库未收录，可手动填写" maxlength="500"></label>
-    <div class="btnrow"><button id="wordClose">关闭</button><button class="ok" id="wordAdd">${saved?'查看已收藏':'加入生词本'}</button></div>`);
+    <div class="btnrow"><button id="speakWord">发音</button><button id="wordClose">关闭</button><button class="ok" id="wordAdd">${saved?'查看已收藏':'加入生词本'}</button></div>`);
+  $('#speakWord').onclick = () => beginReading($('#wordReading').value.trim() || form);
   $('#wordClose').onclick = closeSheet;
   $('#wordAdd').onclick = async () => {
     if (saved) return showNote(saved);

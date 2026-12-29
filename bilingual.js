@@ -213,6 +213,8 @@ body:not(.__kana) .__autoRuby{display:inline}
 body:not(.__kana) .__autoRuby>rt{display:none!important}
 .__kana .__autoRuby>rt{font-size:.52em;color:#38675d;text-align:center}
 .__autoRuby>rt::before{content:attr(data-kana)}
+::highlight(reading){background-color:#ffdc85;color:#292419}
+.__speaking{outline:2px solid #c29839;outline-offset:3px}
 mark.__hl{cursor:pointer;color:inherit;border-radius:2px;padding:0 1px}
 mark.__cy{background:rgba(255,214,0,.55)} mark.__cg{background:rgba(80,210,100,.45)}
 mark.__cp{background:rgba(255,120,170,.45)} mark.__cb{background:rgba(80,170,255,.4)}

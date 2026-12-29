@@ -33,6 +33,7 @@ async function openFlow(m) {
 function renderChapter(i, opt = {}) {
   const m = R.m;
   if (i < 0 || i >= m.spine.length) return;
+  stopReading();
   R.ch = i; R.opt = opt; R.doc = null;
   hideSelBar();
   // 记下正在等哪个网页：别的网页（比如关书时的空白页）加载完成，不当作这一章
@@ -230,6 +231,7 @@ function pageBy(n) {
 
 function setMode(k) {
   if (R.kind === 'pdf' || !R.doc) return;
+  stopReading();
   S.mode = k; saveS(); applyMode(true);
   const bi = R.doc.querySelector('.__zh') && R.doc.querySelector('.__ja');
   toast(bi ? MODES[k].name : '这一章没有识别出“中文＋日文”，切换可能看不出变化');

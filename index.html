@@ -97,6 +97,11 @@
     <button data-act="copy">复制</button>
     <button data-act="cancel">✕</button>
   </div>
+  <div id="player" class="hidden">
+    <div id="spoken" lang="ja"></div>
+    <div><button id="prevSpeech">上句</button><button id="pauseSpeech">暂停</button><button id="nextSpeech">下句</button>
+      <label><input type="checkbox" id="repeatSpeech">循环</label><button id="endSpeech">结束</button></div>
+  </div>
   <footer id="botbar" class="bar rbar">
     <button id="btnPrev" class="icon" title="上一章（Ctrl+←）">◀</button>
     <div id="rInfo"></div>
@@ -127,6 +132,7 @@
 <script src="notes.js"></script>
 <script src="side.js"></script>
 <script src="lexicon.js"></script>
+<script src="speech.js"></script>
 <script src="study.js"></script>
 <script src="backup.js"></script>
 <script src="app.js"></script>

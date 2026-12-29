@@ -117,6 +117,7 @@ async function openBook(id) {
 }
 
 function closeReader() {
+  stopReading();
   if (!R.m) return;
   closeSheet();
   if (R.kind === 'pdf') { pdfSave(); closePdf(); } else saveProgress();

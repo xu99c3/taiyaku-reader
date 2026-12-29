@@ -282,3 +282,9 @@ button:disabled { opacity: .5; }
 .wordInput input { display:block; width:100%; padding:10px; margin-top:4px; border-radius:8px; border:1px solid #ccc; font:16px sans-serif }
 #side .tabs { flex-wrap:wrap }
 #selbar { max-width:calc(100vw - 12px); overflow-x:auto }
+#player { position:fixed; bottom:calc(42px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:min(430px,96vw); border-radius:14px; background:#193b33; color:#fff; padding:10px; z-index:5; box-shadow:0 4px 20px #0003 }
+#spoken { font-size:15px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:8px }
+#player>div+div { display:flex; align-items:center; justify-content:space-between; font-size:14px }
+#player button { border:none; border-radius:9px; color:white; background:#ffffff1a; min-height:38px; padding:4px 9px }
+#player button:disabled { opacity:.5 }
+#speed { font:inherit; padding:6px; background:white; border:1px solid #ccc; border-radius:8px }
