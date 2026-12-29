@@ -298,6 +298,8 @@ for (const line of `
   const tail = word.slice(-1);
   const [stem, te, past, negative] = word === '行く' ? ['き','って','った','か'] : endings[kind || tail];
   for (const suffix of [tail, te, past, te+'いる', te+'います', negative+'ない', stem+'ます', stem+'ました', stem+'ません', stem+'たい']) {
+    // “行って／行った”也可能是“行う”（おこなう），单看词形分不出来，不标注
+    if (word === '行く' && /^っ/.test(suffix)) continue;
     defineWord(word.slice(0,-1)+suffix, kana.slice(0,-1)+suffix, meaning, word);
   }
 }

@@ -22,6 +22,7 @@ function readingQueue(doc, leaves) {
     while ((n = walker.nextNode())) {
       const p = n.parentElement;
       if (!p.closest('.__ja') || p.closest('rt,rp,.__zh,style,script,button')) continue;
+      if (!p.getClientRects().length) continue;     // “只看中文”时，标题里的日文是隐藏的，不要读
       runs.push({ node:n, start:text.length, end:text.length + n.length });
       text += n.data;
     }
