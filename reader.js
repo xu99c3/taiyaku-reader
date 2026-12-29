@@ -33,6 +33,7 @@ async function openFlow(m) {
 function renderChapter(i, opt = {}) {
   const m = R.m;
   if (i < 0 || i >= m.spine.length) return;
+  stopReading();
   R.ch = i; R.opt = opt; R.doc = null;
   hideSelBar();
   // 记下正在等哪个网页：别的网页（比如关书时的空白页）加载完成，不当作这一章
@@ -70,8 +71,9 @@ function setupDoc(doc) {
   // 2) 中日识别
   const r = prepareBilingual(doc);
   R.leafs = r.leafs;
+  if (S.furigana || S.lookup) decorateJapanese(doc);
   paintNotes();                                   // 把这章的高亮、笔记标记画上去（notes.js）
-  if (r.bilingual && !R.m.bi) { R.m.bi = true; A.saveMeta(R.m.id, JSON.stringify(R.m)); }
+  if (r.bilingual && !R.m.bi) { R.m.bi = true; A.saveMeta(R.m.id, JSON.stringify(R.m)).catch(e => toast(friendly(e))); }
   // 3) 章末加“上一章 / 下一章”按钮
   // （XHTML 文档不能用 innerHTML 写不规范的标签，所以一个个 createElement）
   const nav = doc.createElement('div'); nav.className = '__nav';
@@ -157,6 +159,7 @@ function onDocClick(e) {
   if (noteClick(e)) return;                         // 点到高亮 / 📝 → 打开笔记
   const a = t.closest && t.closest('a[href]');
   if (a) { e.preventDefault(); followLink(a); return; }
+  if (studyClick(t)) return;
   // 只看一种语言时，点一下某段 → 临时显示它的翻译 / 原文
   if ((S.mode === 'zh' || S.mode === 'ja') && S.peek) {
     const box = t.closest('.__pair, .__mix');
@@ -228,6 +231,7 @@ function pageBy(n) {
 
 function setMode(k) {
   if (R.kind === 'pdf' || !R.doc) return;
+  stopReading();
   S.mode = k; saveS(); applyMode(true);
   const bi = R.doc.querySelector('.__zh') && R.doc.querySelector('.__ja');
   toast(bi ? MODES[k].name : '这一章没有识别出“中文＋日文”，切换可能看不出变化');

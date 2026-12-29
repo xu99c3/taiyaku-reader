@@ -12,9 +12,27 @@ function loadBooks() {
   renderLibrary();
 }
 
+$('#searchBooks').oninput = renderLibrary;
+$('#sortBooks').onchange = renderLibrary;
+
 function renderLibrary() {
+  $('#shelfTools').classList.toggle('hidden', !books.length);
+  const query = $('#searchBooks').value.trim().toLowerCase();
+  const sort = $('#sortBooks').value;
+  const found = books.filter(b => [b.title, b.author].some(s => s?.toLowerCase().includes(query)));
+  if (sort === 'title') found.sort((a,b) => a.title.localeCompare(b.title, 'ja'));
+  if (sort === 'added') found.sort((a,b) => b.added - a.added);
+  const last = books.find(b => localStorage.getItem('last:' + b.id));
+  const resume = $('#resume');
+  resume.classList.toggle('hidden', !last || !!query);
+  if (last) {
+    resume.innerHTML = `<small>继续阅读　${getProg(last.id)?.pct || 0}%</small><strong>${esc(last.title)}</strong>`;
+    resume.onclick = () => openBook(last.id);
+  }
+  $('#matches').textContent = found.length ? `共 ${found.length} 本` : '没有匹配的书籍';
   $('#empty').classList.toggle('hidden', books.length > 0);
-  $('#books').innerHTML = books.map((b, i) => {
+  $('#books').innerHTML = found.map(b => {
+    const i = [...b.title].reduce((v,c) => v + c.codePointAt(0), 0);
     const pct = getProg(b.id)?.pct || 0;
     const nc = noteCount(b.id);
     const cover = b.cover
@@ -23,9 +41,10 @@ function renderLibrary() {
     return `<div class="book" data-id="${b.id}">
       ${cover}
       <div class="binfo"><div class="btitle">${esc(b.title)}</div>
+        <div class="author">${esc(b.author || '')}</div>
         <div class="bmeta"><span class="badge">${b.type.toUpperCase()}</span>${b.bi ? '<span class="badge bi">中日</span>' : ''}<span>${pct}%</span>${nc ? `<span>📝${nc}</span>` : ''}</div>
         <div class="prog"><i style="width:${pct}%"></i></div></div>
-      <button class="bmore" data-more="${b.id}">⋯</button>
+      <button class="bmore" aria-label="书籍选项" data-more="${b.id}">⋯</button>
     </div>`;
   }).join('');
 }
@@ -44,8 +63,9 @@ function bookMenu(id) {
     <p class="note">${esc(b.author || '')}<br>文件：${esc(b.file || '')}<br>格式：${b.type.toUpperCase()}${b.spine ? `，${b.spine.length} 个章节文件` : ''}${b.pages ? `，${b.pages} 页` : ''}${b.bi ? '<br>✅ 已识别为中日双语书' : ''}</p>
     <div class="btnrow"><button id="mCancel">取消</button><button id="mDel" class="danger">从书架删除</button></div>`, (sh) => {
     sh.querySelector('#mCancel').onclick = closeSheet;
-    sh.querySelector('#mDel').onclick = () => {
-      A.deleteBook(id);
+    sh.querySelector('#mDel').onclick = async () => {
+      try { await A.deleteBook(id); }
+      catch (e) { return toast('删除失败：' + friendly(e), 5000); }
       localStorage.removeItem('prog:' + id); localStorage.removeItem('last:' + id);
       closeSheet(); loadBooks(); toast('已删除');
     };
@@ -63,9 +83,11 @@ A.on('import-done', async (metas) => {
     try {
       if (m.type === 'epub') m = await parseEpub(m);        // 书名、目录（epub.js）
       if (m.type === 'pdf') m = await parsePdf(m);          // 页数、每页大小（pdfview.js）
-      A.saveMeta(m.id, JSON.stringify(m)); ok.push(m);
+      await A.saveMeta(m.id, JSON.stringify(m)); ok.push(m);
     } catch (e) {
-      A.deleteBook(m.id); importErrors.push(`${m.file}：${e.message}`);
+      try { await A.deleteBook(m.id); }
+      catch (err) { importErrors.push('清理失败：' + friendly(err)); }
+      importErrors.push(`${m.file}：${e.message}`);
     }
   }
   $('#importing').classList.add('hidden');
@@ -82,6 +104,7 @@ A.on('import-done', async (metas) => {
 
 // ---------------- 打开 / 关闭书 ----------------
 async function openBook(id) {
+  if (savingNote) return toast('请等笔记保存后再切换书籍');
   if (R.m) closeReader();                      // 正读着另一本 → 先关掉（会保存进度）
   const m = books.find((b) => b.id === id);
   if (!m) return;
@@ -98,6 +121,8 @@ async function openBook(id) {
 }
 
 function closeReader() {
+  if (savingNote) return toast('笔记正在保存');
+  stopReading();
   if (!R.m) return;
   closeSheet();
   if (R.kind === 'pdf') { pdfSave(); closePdf(); } else saveProgress();
@@ -114,9 +139,20 @@ function closeReader() {
 }
 
 // ---------------- 阅读器按钮 ----------------
+$('#bookmark').onclick = async () => {
+  if (!R.m || (R.kind !== 'pdf' && !R.doc)) return;
+  const n = newHere();
+  if (N.list.some(x => x.bookmark && x.ch === n.ch && x.a === n.a)) return toast('这里已有书签');
+  n.bookmark = true;
+  n.note = '书签 · ' + (R.kind === 'pdf' ? n.pg : R.leafs[n.a]?.textContent.trim().slice(0,48) || n.chap);
+  if (await commitNote(n)) {
+    if (R.kind === 'pdf') pdfNoteBadges(); else if (R.doc && n.ch === R.ch) paintOne(n);
+    toast('书签已添加，可在笔记里查看');
+  }
+};
 $('#btnBack').onclick = closeReader;
 $('#btnToc').onclick = () => toggleSide('toc');
-$('#btnNotes').onclick = () => toggleSide('notes');
+$('#btnNotes').onclick = () => { N.filter = 'all'; toggleSide('notes'); };
 document.querySelectorAll('#langbtns button').forEach((b) => { b.onclick = () => setMode(b.dataset.m); });
 $('#btnLang').onclick = showLangMenu;
 $('#btnSet').onclick = showSettings;
@@ -275,6 +311,7 @@ window.addEventListener('resize', throttle(() => {
     return;
   }
   $('#btnImport').disabled = false;
+  $('#btnBackup').disabled = false;
   const last = localStorage.getItem('open');
   if (last && books.some((b) => b.id === last)) openBook(last);
 })();

@@ -200,12 +200,21 @@ body{padding:${pad} !important;box-sizing:border-box;max-width:${S.mode === 'sid
 img,svg,video{max-width:100% !important;height:auto}
 table{max-width:100%;display:block;overflow-x:auto}
 .__pair,.__L,.__R{display:contents}
-body.m-side .__pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin:.3em 0;border-bottom:1px dashed #ccc;padding-bottom:.3em}
+body.m-side .__pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,3vw,34px);align-items:start;margin:.3em 0;border-bottom:1px dashed #ccc;padding-bottom:.3em}
 body.m-side .__L,body.m-side .__R{display:block;min-width:0}
+body.m-side .__R{border-inline-start:1px solid #8a999655;padding-inline-start:1em}
+body.m-both .__pair .__R>p{border-inline-start:2px solid #79a49b;padding-inline-start:.8em}
 body.m-side .__R blockquote{margin-top:0}
 body.m-zh .__ja:not(.__show),body.m-ja .__zh:not(.__show){display:none !important}
 body.m-zh .__mix .__zh{font-size:1em !important;display:inline !important;margin-left:.15em !important}
 .__show{outline:1.5px dashed #f0a000;outline-offset:2px}
+body.__lookup [data-term],body.__lookup ruby{cursor:pointer;text-decoration:underline dotted #659b89;text-underline-offset:.24em}
+body:not(.__kana) .__autoRuby{display:inline}
+body:not(.__kana) .__autoRuby>rt{display:none!important}
+.__kana .__autoRuby>rt{font-size:.52em;color:#38675d;text-align:center}
+.__autoRuby>rt::before{content:attr(data-kana)}
+::highlight(reading){background-color:#ffdc85;color:#292419}
+.__speaking{outline:2px solid #c29839;outline-offset:3px}
 mark.__hl{cursor:pointer;color:inherit;border-radius:2px;padding:0 1px}
 mark.__cy{background:rgba(255,214,0,.55)} mark.__cg{background:rgba(80,210,100,.45)}
 mark.__cp{background:rgba(255,120,170,.45)} mark.__cb{background:rgba(80,170,255,.4)}

@@ -3,7 +3,7 @@
 // 所以这里用浏览器自带的数据库 IndexedDB，把书和笔记存在本机（不会上传到任何地方）。
 //
 // 做法：启动时把“书的信息”和“笔记”全部读进内存（mem），界面随时能直接取；
-//       有改动时先改内存，再在后台写进数据库。书的正文、图片很大，只放在数据库里，
+//       改动提交成功后再更新内存。书的正文、图片很大，只放在数据库里，
 //       由 sw.js 在需要时取出来显示。
 'use strict';
 
@@ -39,7 +39,12 @@ async function withDb(stores, mode, fn) {
     try { tx = db.transaction(stores, mode); } catch (e) { dbp = null; if (i) throw e; continue; }   // 连接断了 → 重连一次
     const fin = done(tx);
     fin.catch(() => {});
-    const out = await fn(tx);
+    let out;
+    try { out = await fn(tx); }
+    catch (err) {
+      try { tx.abort(); } catch { /* 事务已经结束 */ }
+      throw err;
+    }
     await fin;
     return out;
   }
@@ -48,8 +53,6 @@ async function withDb(stores, mode, fn) {
 const mem = { meta: new Map(), notes: new Map() };
 const handlers = {};
 const emit = (name, ...a) => handlers[name]?.(...a);
-/** 后台写数据库；失败要告诉用户，不能悄悄丢掉笔记 */
-const write = (stores, fn) => withDb(stores, 'readwrite', fn).catch((e) => toast('⚠ 没有保存成功：' + friendly(e), 6000));
 const friendly = (e) => (/quota/i.test(e?.name + e?.message) ? '手机空间不够了' : e?.message || String(e));
 
 // 方法名和安卓版的 MainActivity.JsBridge 一样，所以界面代码可以共用
@@ -67,22 +70,27 @@ window.Android = {
   importBook() { $('#filepick').click(); },
   importDropped: (files) => importFiles(files),
   listBooks: () => JSON.stringify([...mem.meta.values()]),
-  saveMeta(id, json) {
-    const m = JSON.parse(json); mem.meta.set(id, m);
-    write(['meta'], (tx) => { tx.objectStore('meta').put(m, id); });
+  async saveMeta(id, json) {
+    const m = JSON.parse(json);
+    await withDb(['meta'], 'readwrite', tx => { tx.objectStore('meta').put(m, id); });
+    mem.meta.set(id, m);
   },
-  deleteBook(id) {
-    mem.meta.delete(id); mem.notes.delete(id);
-    write(['meta', 'notes', 'files'], (tx) => {
+  async deleteBook(id) {
+    await withDb(['meta', 'notes', 'files'], 'readwrite', tx => {
       tx.objectStore('meta').delete(id); tx.objectStore('notes').delete(id);
       tx.objectStore('files').delete(IDBKeyRange.bound([id], [id, []]));   // 这本书的所有文件
     });
+    mem.meta.delete(id); mem.notes.delete(id);
   },
   loadNotes: (id) => mem.notes.get(id) || '[]',
-  saveNotes(id, json) {
+  async saveNotes(id, json) {
+    const previous = mem.notes.get(id);
+    await withDb(['notes'], 'readwrite', async (tx) => {
+      const st = tx.objectStore('notes');
+      if (await wrap(st.get(id)) !== previous) throw new Error('笔记已在其他窗口修改，请重新打开应用');
+      st.put(json, id);
+    });
     mem.notes.set(id, json);
-    write(['notes'], (tx) => { tx.objectStore('notes').put(json, id); });
-    return true;
   },
   copyText(t) {
     navigator.clipboard?.writeText(t).catch(() => toast('复制失败，请长按文字手动复制'));
@@ -120,6 +128,7 @@ async function importFiles(files) {
 }
 
 async function importOne(file) {
+  if (/\.taiyaku$/i.test(file.name)) throw new Error('请从书架的“备份”菜单恢复');
   const buf = new Uint8Array(await file.arrayBuffer());
   const type = detectType(buf, file.name);
   let files;

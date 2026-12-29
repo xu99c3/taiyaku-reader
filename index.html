@@ -22,7 +22,9 @@
 <!-- ================= 书架 ================= -->
 <section id="library">
   <header class="bar">
-    <div class="bar-title">📚 书架 <small>本棚</small></div>
+    <div class="bar-title">书架 <small>本棚</small></div>
+    <button id="btnBackup" class="txt" disabled>备份</button>
+    <input id="backupFile" type="file" hidden>
     <button id="btnImport" class="btn-primary" disabled>＋ 导入</button>
   </header>
   <!-- 选书用的“文件”按钮（看不见，由“导入”按钮触发）。不限制类型：iOS 有时会把 EPUB 变灰选不了 -->
@@ -33,6 +35,14 @@
     <small>在这个网页里导入的书，不会出现在主屏幕的 App 里。</small>
   </div>
   <div id="importing" class="hidden">⏳ 正在导入……</div>
+  <div id="shelfTools" class="hidden">
+    <button id="resume" class="hidden"></button>
+    <div class="findBooks">
+      <input type="search" id="searchBooks" placeholder="搜索书名或作者" aria-label="搜索书名或作者">
+      <select id="sortBooks" aria-label="排列方式"><option value="last">最近阅读</option><option value="title">按书名</option><option value="added">最新导入</option></select>
+    </div>
+    <div id="matches" aria-live="polite"></div>
+  </div>
   <div id="books"></div>
   <div id="empty" class="hidden">
     <p class="big">书架还是空的</p>
@@ -72,6 +82,7 @@
       <button data-m="zh" title="隐藏日文（按键 3）">只看中文</button>
       <button data-m="ja" title="隐藏中文（按键 4）">只看日文</button>
     </div>
+    <button id="btnStudy" class="txt" title="日语学习">学<span>习</span></button>
     <button id="btnSet" class="txt" title="字号、背景等">Aa<span> 设置</span></button>
   </header>
   <!-- 选中文字后出现：马克笔颜色 / 写笔记 / 手写 -->
@@ -80,14 +91,21 @@
     <button data-c="g" class="pen"><i style="background:#9be7a0"></i></button>
     <button data-c="p" class="pen"><i style="background:#ffadc6"></i></button>
     <button data-c="b" class="pen"><i style="background:#9fd3ff"></i></button>
+    <button data-act="word">查词</button>
     <button data-act="text">📝笔记</button>
     <button data-act="ink">✍手写</button>
     <button data-act="copy">复制</button>
     <button data-act="cancel">✕</button>
   </div>
+  <div id="player" class="hidden">
+    <div id="spoken" lang="ja"></div>
+    <div><button id="prevSpeech">上句</button><button id="pauseSpeech">暂停</button><button id="nextSpeech">下句</button>
+      <label><input type="checkbox" id="repeatSpeech">循环</label><button id="endSpeech">结束</button></div>
+  </div>
   <footer id="botbar" class="bar rbar">
     <button id="btnPrev" class="icon" title="上一章（Ctrl+←）">◀</button>
     <div id="rInfo"></div>
+    <button id="bookmark" class="txt" title="添加书签" aria-label="添加书签">☆</button>
     <button id="btnNext" class="icon" title="下一章（Ctrl+→）">▶</button>
   </footer>
 </section>
@@ -113,6 +131,10 @@
 <script src="pdfview.js"></script>
 <script src="notes.js"></script>
 <script src="side.js"></script>
+<script src="lexicon.js"></script>
+<script src="speech.js"></script>
+<script src="study.js"></script>
+<script src="backup.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

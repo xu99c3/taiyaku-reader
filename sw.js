@@ -10,6 +10,7 @@ const FILES = [
   "./",
   "app.css",
   "app.js",
+  "backup.js",
   "bilingual.js",
   "bridge.js",
   "epub.js",
@@ -17,11 +18,14 @@ const FILES = [
   "icons/icon-192.png",
   "icons/icon-256.png",
   "index.html",
+  "lexicon.js",
   "manifest.webmanifest",
   "notes.js",
   "pdfview.js",
   "reader.js",
   "side.js",
+  "speech.js",
+  "study.js",
   "util.js",
   "vendor/fflate/index.js",
   "vendor/pdfjs/cmaps/78-EUC-H.bcmap",
@@ -217,7 +221,7 @@ const FILES = [
   "vendor/pdfjs/wasm/quickjs-eval.js",
   "vendor/pdfjs/wasm/quickjs-eval.wasm",
 ];
-const CACHE = 'app-' + '0f5c047d4da5';
+const CACHE = 'app-' + '2f84c315a2d4';
 const BASE = new URL('./', self.location).pathname;
 
 self.addEventListener('install', (e) => {

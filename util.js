@@ -3,7 +3,7 @@
 'use strict';
 
 const $ = (s, root = document) => root.querySelector(s);
-const APP_VERSION = '1.0';
+const APP_VERSION = '1.1';
 const ORIGIN = location.origin;
 const BASE = new URL('./', location.href).href;  // 程序所在的网址，例如 https://xxx.github.io/taiyaku-reader/
 
@@ -32,7 +32,7 @@ const S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('settings') || 
 const saveS = () => localStorage.setItem('settings', JSON.stringify(S));
 
 // ----- 每本书的阅读进度 -----
-const getProg = (id) => JSON.parse(localStorage.getItem('prog:' + id) || 'null');
+const getProg = (id) => JSON.parse(localStorage.getItem('prog:' + id) || 'null') ?? mem.meta.get(id)?.restoredProgress ?? null;
 const setProg = (id, p) => localStorage.setItem('prog:' + id, JSON.stringify(p));
 
 // ----- 提示条 -----

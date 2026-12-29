@@ -15,12 +15,34 @@ const N = { id: null, list: [], sel: null, filter: 'all' };
 const COLORS_HL = { y: '#ffe066', g: '#9be7a0', p: '#ffadc6', b: '#9fd3ff' };
 
 function loadNotes(id) {
-  N.id = id;
+  N.id = id; N.filter = 'all';
   try { N.list = JSON.parse(A.loadNotes(id) || '[]'); } catch (e) { N.list = []; }
 }
-function saveNotes() {
-  if (!A.saveNotes(N.id, JSON.stringify(N.list))) toast('⚠ 笔记没有存上，请检查硬盘空间', 5000);
+// 编辑副本，提交成功才替换显示中的列表。失败时保留输入框和画布。
+let savingNote = false;
+async function commitNote(n, remove = false) {
+  if (savingNote) { toast('请稍候，笔记正在保存'); return false; }
+  const id = N.id;
+  const next = N.list.slice();
+  const i = next.findIndex(item => item.id === n.id);
+  if (remove) { if (i < 0) return false; next.splice(i, 1); }
+  else next[i < 0 ? next.length : i] = n;
+  savingNote = true;
+  const editor = $('#ntext');
+  if (editor) editor.readOnly = true;
+  try {
+    await A.saveNotes(id, JSON.stringify(next));
+  } catch (e) {
+    toast('笔记未保存：' + friendly(e), 6000);
+    return false;
+  } finally {
+    savingNote = false;
+    if (editor) editor.readOnly = false;
+  }
+  if (R.m?.id !== id) { if (!R.m) loadBooks(); return false; }
+  N.list = next;
   refreshSide('notes');
+  return true;
 }
 const noteCount = (id) => { try { return JSON.parse(A.loadNotes(id) || '[]').length; } catch (e) { return 0; } };
 
@@ -184,16 +206,24 @@ function chapTitle() {
   return currentTocEntry()?.t || `第 ${R.ch + 1} 章`;
 }
 
-$('#selbar').addEventListener('click', (e) => {
+$('#selbar').addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const act = b.dataset.act;
+  if (act === 'word' && N.sel) {
+    const {text, a} = N.sel;
+    if (text.length > 60) return toast('请选中较短的词语');
+    R.doc.getSelection().removeAllRanges();
+    barTouched = 0; hideSelBar(); N.sel = null;
+    wordCard(text, R.leafs[a]);
+    return;
+  }
   if (act === 'cancel' || act === 'copy') {
     if (act === 'copy') { A.copyText(N.sel?.text || ''); toast('已复制'); }
     R.doc?.getSelection().removeAllRanges(); barTouched = 0; hideSelBar(); return;
   }
   if (b.dataset.c) {                         // 马克笔
     const n = newFromSel(b.dataset.c); if (!n) return;
-    N.list.push(n); saveNotes(); paintOne(n); toast('已高亮');
+    if (await commitNote(n)) { if (R.doc && R.ch === n.ch) paintOne(n); toast('已高亮'); }
     return;
   }
   const n = newFromSel(S.lastColor || 'y'); if (!n) return;   // 写笔记的同时也涂上高亮
@@ -211,10 +241,11 @@ function editText(n, isNew) {
     const ta = sh.querySelector('#ntext'); ta.focus();
     ta.onkeydown = (e) => { if (e.key === 'Enter' && e.ctrlKey) sh.querySelector('#nSave').click(); };
     sh.querySelector('#nCancel').onclick = () => { closeSheet(); };
-    sh.querySelector('#nSave').onclick = () => {
-      n.note = ta.value.trim();
-      if (isNew) N.list.push(n);
-      saveNotes(); closeSheet();
+    sh.querySelector('#nSave').onclick = async () => {
+      const edited = { ...n, note: ta.value.trim() };
+      if (!await commitNote(edited)) return;
+      n = edited;
+      if (ta.isConnected) closeSheet();
       if (n.ch === R.ch && R.kind !== 'pdf') { unpaint(n.id); paintOne(n); }
       if (R.kind === 'pdf') pdfNoteBadges();
       toast('笔记已保存');
@@ -268,7 +299,7 @@ function drawStroke(g, s) {
 }
 // 鼠标 / 手写板的笔 / 触摸屏：用 pointer 事件，一套代码都支持
 cv.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0) return;
+  if (savingNote || e.button !== 0) return;
   // 用过 Apple Pencil 之后只认笔，手掌碰到屏幕不会画出线
   if (e.pointerType === 'pen') INK.pen = true;
   else if (INK.pen && e.pointerType === 'touch') return;
@@ -305,11 +336,15 @@ $('#inktools').addEventListener('click', (e) => {
   inkTools();
 });
 $('#inkCancel').onclick = () => closeInk();
-$('#inkSave').onclick = () => {
-  const n = INK.n;
-  n.ink = (INK.strokes.length || INK.base) ? cropInk() : null;
-  if (INK.isNew) N.list.push(n);
-  saveNotes(); closeInk();
+$('#inkSave').onclick = async () => {
+  if (savingNote || !INK.n) return;
+  const original = INK.n;
+  const n = { ...original, ink: (INK.strokes.length || INK.base) ? cropInk() : null };
+  $('#inkpad').inert = true;
+  let saved;
+  try { saved = await commitNote(n); } finally { $('#inkpad').inert = false; }
+  if (!saved) return;
+  if (INK.n === original) closeInk();
   if (n.ch === R.ch && R.kind !== 'pdf') { unpaint(n.id); paintOne(n); }
   if (R.kind === 'pdf') pdfNoteBadges();
   toast('手写笔记已保存');
@@ -353,26 +388,33 @@ function noteClick(e) {
 }
 
 /** 一条笔记的详情：改颜色、编辑、手写、删除 */
+function wordLabel(n) {
+  return n.word ? `<strong>${esc(n.form)}　${esc(n.reading)}</strong>${n.word !== n.form ? '（原形 ' + esc(n.word) + '）' : ''}` : '';
+}
 function showNote(n) {
   if (!n) return;
   const cs = Object.keys(COLORS_HL).map((c) => `<button data-c="${c}" class="${n.color === c ? 'on' : ''}"><i style="background:${COLORS_HL[c]}"></i></button>`).join('');
   openSheet(`<h3>笔记 <small>${esc(n.chap)} ${esc(n.pg || '')}</small></h3>
+    ${wordLabel(n)}
     ${n.text ? `<blockquote class="quote" style="background:${COLORS_HL[n.color] || '#f3f3f3'}55">${esc(n.text)}</blockquote>` : ''}
     ${n.note ? `<div class="ntext">${esc(n.note)}</div>` : ''}
     ${n.ink ? `<img class="nink" src="${n.ink}" alt="">` : ''}
     ${n.text ? `<div class="row"><span>马克笔颜色</span>${cs}</div>` : ''}
     <div class="btnrow"><button id="nTxt">📝 ${n.note ? '改文字' : '加文字'}</button><button id="nInk">✍ ${n.ink ? '改手写' : '加手写'}</button></div>
     <div class="btnrow"><button id="nDel" class="danger">删除</button><button id="nClose">关闭</button></div>`, (sh) => {
-    sh.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => {
-      n.color = b.dataset.c; S.lastColor = n.color; saveS(); saveNotes();
+    sh.querySelectorAll('[data-c]').forEach((b) => b.onclick = async () => {
+      const edited = { ...n, color: b.dataset.c };
+      if (!await commitNote(edited)) return;
+      n = edited; S.lastColor = n.color; saveS();
       if (n.ch === R.ch) { unpaint(n.id); paintOne(n); }
       showNote(n);
     });
     sh.querySelector('#nTxt').onclick = () => editText(n, false);
     sh.querySelector('#nInk').onclick = () => openInk(n, false);
     sh.querySelector('#nClose').onclick = closeSheet;
-    sh.querySelector('#nDel').onclick = () => {
-      N.list = N.list.filter((x) => x !== n); saveNotes(); closeSheet();
+    sh.querySelector('#nDel').onclick = async () => {
+      if (!await commitNote(n, true)) return;
+      closeSheet();
       if (n.ch === R.ch && R.kind !== 'pdf') repaintChapter();
       if (R.kind === 'pdf') pdfNoteBadges();
       toast('已删除');
@@ -382,8 +424,8 @@ function showNote(n) {
 
 // ---------------- 笔记管理（每本书） ----------------
 
-const kindOf = (n) => (n.ink ? 'ink' : n.note ? 'text' : 'hl');
-const KINDS = { all: '全部', hl: '高亮', text: '文字', ink: '手写' };
+const kindOf = (n) => (n.word ? 'word' : n.ink ? 'ink' : n.note ? 'text' : 'hl');
+const KINDS = { all: '全部', hl: '高亮', text: '文字', ink: '手写', word:'生词' };
 
 /** 打开左边栏的“笔记”页（side.js） */
 function showManager() { openSide('notes'); }
@@ -400,8 +442,9 @@ function renderManager(box) {
     lastChap = n.chap;
     return `${head}<div class="nitem" data-id="${n.id}">
       <div class="nhead"><span class="npg">${esc(n.pg || '')}</span>
-        <span class="nk">${{ hl: '🖍 高亮', text: '📝 文字', ink: '✍ 手写' }[kindOf(n)]}</span>
+        <span class="nk">${{ hl: '🖍 高亮', text: '📝 文字', ink: '✍ 手写', word:'生词' }[kindOf(n)]}</span>
         <span class="nt">${new Date(n.t).toLocaleDateString('zh-CN')}</span><button class="nmore" title="修改 / 删除">⋯</button></div>
+      ${wordLabel(n)}
       ${n.text ? `<div class="nq" style="border-color:${COLORS_HL[n.color] || '#ccc'}">${esc(n.text.slice(0, 120))}</div>` : ''}
       ${n.note ? `<div class="ntext">${esc(n.note)}</div>` : ''}
       ${n.ink ? `<img class="nink small" src="${n.ink}" alt="">` : ''}
@@ -455,6 +498,7 @@ function exportText(all) {
   const lines = [`《${R.m.title}》笔记`, ''];
   for (const n of all) {
     lines.push(`【${n.chap}${n.pg ? ' ' + n.pg : ''}】`);
+    if (n.word) lines.push(n.form + '【' + n.reading + '】' + (n.form === n.word ? '' : ' 原形：' + n.word));
     if (n.text) lines.push('「' + n.text + '」');
     if (n.note) lines.push('→ ' + n.note);
     if (n.ink) lines.push('（手写笔记，请在App里查看）');
